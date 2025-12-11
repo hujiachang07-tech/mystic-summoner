@@ -24,6 +24,7 @@ export const useStore = create<AppState>((set) => ({
   arrayStyle: ArrayStyle.TAOIST,
   particleDensity: 1.0,
   glowIntensity: 1.5,
+  isMuted: false,
 
   setHands: (hands: HandData[]) => set((state) => {
       const isHandDetected = hands.length > 0;
@@ -97,4 +98,5 @@ export const useStore = create<AppState>((set) => ({
   setArrayStyle: (style: ArrayStyle) => set({ arrayStyle: style }),
   
   setSettings: (settings: Partial<AppState>) => set((state) => ({ ...state, ...settings })),
+  setMuted: (muted: boolean) => set({ isMuted: muted }),
 }));

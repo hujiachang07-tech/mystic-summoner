@@ -61,6 +61,7 @@ export interface AppState {
   arrayStyle: ArrayStyle;
   particleDensity: number;
   glowIntensity: number;
+  isMuted: boolean;
   
   // Actions
   setHands: (hands: HandData[]) => void;
@@ -79,6 +80,7 @@ export interface AppState {
   resetGestureDuration: () => void;
   setArrayStyle: (style: ArrayStyle) => void;
   setSettings: (settings: Partial<AppState>) => void;
+  setMuted: (muted: boolean) => void;
 }
 
 export const TALISMAN_TEXTURE_TEXTS = [

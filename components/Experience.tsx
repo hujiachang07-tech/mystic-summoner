@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, Vignette, Noise } from '@react-three/postprocess
 import MagicCircle from './MagicCircle';
 import TalismanSystem from './TalismanSystem';
 import ParticleEffects from './ParticleEffects';
+import AudioController from './AudioController';
 import { useStore } from '../store';
 
 // A component to handle global loop logic that isn't specific to one object
@@ -32,6 +33,7 @@ const Experience: React.FC = () => {
 
   return (
     <div className="w-full h-full">
+      <AudioController />
       <Canvas
         camera={{ position: [0, 0, 5], fov: 60 }}
         dpr={[1, 2]} 

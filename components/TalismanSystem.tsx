@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../store';
 import { createTalismanTexture } from '../utils/textures';
+import { audio } from '../utils/audio';
 
 const MAX_TALISMANS = 150; // Increased pool for trails
 const SPAWN_DELAY_SUMMON = 0.12;
@@ -109,6 +110,7 @@ const TalismanSystem: React.FC = () => {
             const p = particles.find(p => !p.active);
             if (p) {
                 spawnParticle(p, handX, handY, ParticleMode.FALLING);
+                audio.playTalismanSpawn({x: handX, y: handY, z: 0});
             }
         }
     } 
@@ -122,6 +124,7 @@ const TalismanSystem: React.FC = () => {
              if (p) {
                  spawnParticle(p, handX, handY, ParticleMode.TRAIL);
                  lastTrailPosRef.current.set(handX, handY, 0);
+                 audio.playTalismanSpawn({x: handX, y: handY, z: 0});
              }
         }
     } else {

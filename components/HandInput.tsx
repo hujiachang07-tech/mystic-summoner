@@ -98,7 +98,7 @@ const HandInput: React.FC = () => {
     const detectedHands: HandData[] = [];
     const now = performance.now();
     
-    // Triangle Detection vars
+    // Gesture Detection vars
     let indexTips: {x: number, y: number, z: number}[] = [];
     let thumbTips: {x: number, y: number, z: number}[] = [];
     let wrists: {x: number, y: number, z: number}[] = [];
@@ -132,11 +132,11 @@ const HandInput: React.FC = () => {
         );
         const isPinch = pinchDist < 0.06;
 
-        // Calculate Extension (Distance from wrist vs PIP distance from wrist)
+        // Calculate Extension
         const isExtended = (tipIdx: number, pipIdx: number) => {
              const dTip = Math.sqrt(Math.pow(landmarks[tipIdx].x - wrist.x, 2) + Math.pow(landmarks[tipIdx].y - wrist.y, 2));
              const dPip = Math.sqrt(Math.pow(landmarks[pipIdx].x - wrist.x, 2) + Math.pow(landmarks[pipIdx].y - wrist.y, 2));
-             return dTip > dPip * 1.2; // Tip needs to be significantly further
+             return dTip > dPip * 1.2;
         };
 
         const indexExt = isExtended(8, 6);
@@ -148,8 +148,9 @@ const HandInput: React.FC = () => {
         // Palm Open Detection
         const isPalmOpen = indexExt && middleExt && ringExt && pinkyExt && !isPinch;
 
-        // Radiating Gesture (Thumb, Index, Pinky extended; Middle, Ring folded)
+        // Radiating / Buddha Gesture (Thumb, Index, Pinky extended; Middle, Ring folded)
         const isRadiatingHand = thumbExt && indexExt && pinkyExt && !middleExt && !ringExt;
+        
         if (isRadiatingHand) isRadiatingFrame = true;
 
         const normX = (1 - centerX) * 2 - 1;
@@ -165,8 +166,6 @@ const HandInput: React.FC = () => {
                 const dx = normX - last.x;
                 const dy = normY - last.y;
                 velocity = Math.sqrt(dx*dx + dy*dy) / dt;
-                
-                // Vertical Velocity: dy is positive when moving UP (from -1 bottom to 1 top)
                 vy = dy / dt;
             }
         }
@@ -275,7 +274,7 @@ const HandInput: React.FC = () => {
          {useStore.getState().isTriangle && <div className="w-3 h-3 rounded-full bg-purple-500 shadow-[0_0_10px_#a855f7]" title="Triangle Active" />}
          {useStore.getState().isClasped && <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-[0_0_10px_#eab308]" title="Clasped Active" />}
          {useStore.getState().is3DMode && <div className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]" title="3D Mode Active" />}
-         {useStore.getState().isRadiating && <div className="w-3 h-3 rounded-full bg-cyan-500 shadow-[0_0_10px_#06b6d4]" title="Radiating Active" />}
+         {useStore.getState().isRadiating && <div className="w-3 h-3 rounded-full bg-cyan-500 shadow-[0_0_10px_#06b6d4]" title="Buddha Mode Active" />}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../store';
@@ -9,70 +9,6 @@ import { createDigitalRainTexture } from '../utils/textures';
 const EXPLOSION_PARTICLE_COUNT = 1500;
 const GATHERING_PARTICLE_COUNT = 600;
 const RAIN_PARTICLE_COUNT = 1000;
-
-// New Component for Radiating Lines
-const RadiatingRays: React.FC = () => {
-    const isRadiating = useStore(state => state.isRadiating);
-    const handPosition = useStore(state => state.handPosition);
-    const meshRef = useRef<THREE.InstancedMesh>(null);
-    const RAY_COUNT = 32;
-
-    const geometry = useMemo(() => {
-        // Long thin beam, anchored at bottom (y=0)
-        const geo = new THREE.PlaneGeometry(0.06, 5.0);
-        geo.translate(0, 2.5, 0); // Move pivot to bottom
-        return geo;
-    }, []);
-
-    const dummy = useMemo(() => new THREE.Object3D(), []);
-
-    useFrame((state, delta) => {
-        if (!meshRef.current) return;
-        
-        const { width, height } = state.viewport;
-        // Position at hand center
-        meshRef.current.position.set(
-            (handPosition.x * width) / 2,
-            (handPosition.y * height) / 2,
-            0
-        );
-
-        // Spin the whole group slowly
-        meshRef.current.rotation.z += delta * 0.2;
-
-        const time = state.clock.elapsedTime;
-        
-        for (let i = 0; i < RAY_COUNT; i++) {
-            const angle = (i / RAY_COUNT) * Math.PI * 2;
-            
-            dummy.position.set(0,0,0);
-            dummy.rotation.set(0, 0, angle);
-            
-            // Dynamic length/scale
-            // If inactive, scale to 0. If active, pulse
-            let targetScaleY = isRadiating ? 1.0 + Math.sin(time * 5 + i) * 0.2 : 0;
-            let targetScaleX = isRadiating ? 1.0 : 0;
-
-            dummy.scale.set(targetScaleX, targetScaleY, 1);
-            dummy.updateMatrix();
-            meshRef.current.setMatrixAt(i, dummy.matrix);
-        }
-        meshRef.current.instanceMatrix.needsUpdate = true;
-    });
-
-    return (
-        <instancedMesh ref={meshRef} args={[geometry, undefined, RAY_COUNT]}>
-            <meshBasicMaterial 
-                color={0x00ffff} 
-                transparent 
-                opacity={0.6} 
-                blending={THREE.AdditiveBlending} 
-                side={THREE.DoubleSide}
-                depthWrite={false}
-            />
-        </instancedMesh>
-    );
-}
 
 const ParticleEffects: React.FC = () => {
   const explosionData = useStore(state => state.explosionData);
@@ -142,17 +78,13 @@ const ParticleEffects: React.FC = () => {
   const rainGeo = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(RAIN_PARTICLE_COUNT * 3);
-    // Use 'size' attribute to store opacity or scale
     const sizes = new Float32Array(RAIN_PARTICLE_COUNT);
-    
-    // Fill initial positions
     for(let i=0; i<RAIN_PARTICLE_COUNT; i++) {
         positions[i*3] = rainParticles[i].x;
         positions[i*3+1] = rainParticles[i].y;
-        positions[i*3+2] = -4; // Background depth
+        positions[i*3+2] = -4; 
         sizes[i] = Math.random() * 0.5 + 0.5;
     }
-    
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
     return geo;
@@ -171,7 +103,6 @@ const ParticleEffects: React.FC = () => {
         const colors = explosionGeo.attributes.color.array as Float32Array;
         const sizes = explosionGeo.attributes.size.array as Float32Array;
 
-        // Check trigger
         if ((explosionRef.current as any).lastTimestamp !== explosionData.timestamp) {
             (explosionRef.current as any).lastTimestamp = explosionData.timestamp;
             
@@ -184,10 +115,8 @@ const ParticleEffects: React.FC = () => {
                 p.maxLife = 1.0 + Math.random() * 0.8;
                 p.life = p.maxLife;
                 
-                // Disc Distribution
                 const r = (Math.random() * 0.5 + 0.5) * 3.5; 
                 const theta = Math.random() * Math.PI * 2;
-                
                 const px = Math.cos(theta) * r;
                 const py = Math.sin(theta) * r;
                 
@@ -195,7 +124,6 @@ const ParticleEffects: React.FC = () => {
 
                 const expansionSpeed = 1.0 + Math.random() * 2.0;
                 const spinSpeed = 4.0;
-                
                 const tx = -Math.sin(theta);
                 const ty = Math.cos(theta);
 
@@ -209,10 +137,9 @@ const ParticleEffects: React.FC = () => {
                 p.color.offsetHSL(0, 0, (Math.random() - 0.5) * 0.3);
             });
 
-            // Shockwave
             if (shockwaveRef.current) {
                 shockwaveRef.current.position.set(originX, originY, 0);
-                shockwaveRef.current.scale.set(1, 1, 1); // Start larger
+                shockwaveRef.current.scale.set(1, 1, 1);
                 shockwaveRef.current.rotation.z = Math.random() * Math.PI;
                 shockwaveRef.current.visible = true;
                 (shockwaveRef.current.material as THREE.Material).opacity = 0.8;
@@ -220,8 +147,6 @@ const ParticleEffects: React.FC = () => {
             }
         }
 
-        // Physics
-        let activeCount = 0;
         explosionParticles.forEach((p, i) => {
             if (p.active) {
                 p.life -= delta;
@@ -243,7 +168,6 @@ const ParticleEffects: React.FC = () => {
                     
                     const lifeRatio = p.life / p.maxLife;
                     sizes[i] = lifeRatio * 0.4;
-                    activeCount++;
                 }
             } else {
                 sizes[i] = 0;
@@ -267,13 +191,10 @@ const ParticleEffects: React.FC = () => {
         }
     }
 
-    // --- Update Gathering (Standard) or Rain (Cyber) ---
-    
-    // Toggle Visibility based on style
+    // --- Update Gathering/Rain ---
     if (gatheringRef.current) gatheringRef.current.visible = arrayStyle !== ArrayStyle.CYBER;
     if (rainRef.current) rainRef.current.visible = arrayStyle === ArrayStyle.CYBER;
 
-    // 1. Gathering Logic (Only calculate if not Cyber)
     if (gatheringRef.current && arrayStyle !== ArrayStyle.CYBER) {
         const positions = gatheringGeo.attributes.position.array as Float32Array;
         const sizes = gatheringGeo.attributes.size.array as Float32Array;
@@ -315,26 +236,20 @@ const ParticleEffects: React.FC = () => {
         gatheringGeo.attributes.size.needsUpdate = true;
     }
 
-    // 2. Cyber Rain Logic (Only calculate if Cyber)
     if (rainRef.current && arrayStyle === ArrayStyle.CYBER) {
         const positions = rainGeo.attributes.position.array as Float32Array;
-        
         rainParticles.forEach((p, i) => {
-            // Fall
             let py = positions[i*3+1];
             py -= delta * p.speed;
-
-            // Reset if below bottom
             if (py < -6) {
-                py = 6; // Top of screenish
+                py = 6; 
                 p.speed = 1 + Math.random() * 3;
-                positions[i*3] = (Math.random() - 0.5) * 15; // Random X
+                positions[i*3] = (Math.random() - 0.5) * 15;
             }
             positions[i*3+1] = py;
         });
         rainGeo.attributes.position.needsUpdate = true;
     }
-
   });
 
   const particleMaterial = useMemo(() => new THREE.ShaderMaterial({
@@ -391,7 +306,6 @@ const ParticleEffects: React.FC = () => {
     blending: THREE.AdditiveBlending
   }), []);
 
-  // Simple Digital Rain Shader
   const rainMaterial = useMemo(() => new THREE.ShaderMaterial({
     uniforms: {
         tex: { value: rainTexture },
@@ -401,7 +315,7 @@ const ParticleEffects: React.FC = () => {
       attribute float size;
       varying float vAlpha;
       void main() {
-        vAlpha = size; // Use size as random flicker/opacity offset
+        vAlpha = size;
         vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
         gl_PointSize = 24.0; 
         gl_Position = projectionMatrix * mvPosition;
@@ -413,12 +327,8 @@ const ParticleEffects: React.FC = () => {
       varying float vAlpha;
       void main() {
         vec2 uv = gl_PointCoord;
-        // Sample from texture 
         vec4 t = texture2D(tex, uv);
-        
-        // Simple flicker
         float opacity = t.r * (0.5 + 0.5 * sin(vAlpha * 10.0));
-        
         if (opacity < 0.1) discard;
         gl_FragColor = vec4(color, opacity);
       }
@@ -433,9 +343,6 @@ const ParticleEffects: React.FC = () => {
       <points ref={explosionRef} geometry={explosionGeo} material={particleMaterial} />
       <points ref={gatheringRef} geometry={gatheringGeo} material={gatheringMaterial} />
       <points ref={rainRef} geometry={rainGeo} material={rainMaterial} />
-      <RadiatingRays />
-      
-      {/* Shockwave Ring */}
       <mesh ref={shockwaveRef} visible={false}>
          <ringGeometry args={[2.0, 2.5, 64]} /> 
          <meshBasicMaterial transparent color="#ffaa00" side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />

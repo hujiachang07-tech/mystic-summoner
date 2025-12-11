@@ -11,6 +11,8 @@ const UI: React.FC = () => {
   const setArrayStyle = useStore(state => state.setArrayStyle);
   const setSettings = useStore(state => state.setSettings);
   const glowIntensity = useStore(state => state.glowIntensity);
+  const isMuted = useStore(state => state.isMuted);
+  const setMuted = useStore(state => state.setMuted);
   
   // Calculate progress for talisman spawn (1.5s threshold)
   const progress = Math.min((gestureDuration / 1.5) * 100, 100);
@@ -33,6 +35,16 @@ const UI: React.FC = () => {
           <h3 className="text-amber-500 font-bold mb-3 border-b border-amber-800 pb-1">Grimoire Settings</h3>
           
           <div className="space-y-3">
+             <div className="flex justify-between items-center">
+                 <label className="text-xs text-gray-400">Audio</label>
+                 <button 
+                    onClick={() => setMuted(!isMuted)}
+                    className={`px-3 py-1 text-xs rounded border ${!isMuted ? 'bg-amber-900/50 border-amber-500 text-amber-200' : 'bg-gray-800 border-gray-600 text-gray-400'}`}
+                 >
+                    {isMuted ? 'UNMUTE' : 'MUTE'}
+                 </button>
+             </div>
+
              <div>
                 <label className="block text-xs text-gray-400 mb-1">Array Style</label>
                 <div className="flex gap-2">
