@@ -1,0 +1,7 @@
+{
+  "name": "Taoist Cyber-Summoner",
+  "description": "A gesture-based interactive 3D experience using MediaPipe and Three.js. Summon mystic arrays and generate talismans using hand gestures.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
